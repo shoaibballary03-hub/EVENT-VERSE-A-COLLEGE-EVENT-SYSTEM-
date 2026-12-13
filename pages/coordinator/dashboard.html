@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Coordinator Desk</title>
+  <meta name="description" content="Event Verse ✦ — Participant check-in and CSV export desk." />
+  <meta property="og:image" content="../../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/pages.css" />
+</head>
+<body data-root="../..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header reveal-3d">
+        <div>
+          <h1>Coordinator Desk <span class="star-glyph" aria-hidden="true">✦</span></h1>
+          <p class="page-header-subtitle">Search registered teams &amp; students, verify payments, toggle attendance check-ins, and export CSV.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="export-csv-btn">
+          ⬇ Export Filtered CSV
+        </button>
+      </div>
+
+      <!-- Assigned Events Notice -->
+      <div id="coord-assigned-banner" class="alert alert-info mb-4 hidden"></div>
+
+      <!-- Summary KPI Strip -->
+      <section class="grid grid-4 mb-6 reveal-3d" id="coord-stats-grid"></section>
+
+      <!-- Filters & Participant Table -->
+      <section class="card reveal-3d">
+        <div class="card-header" style="flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1; align-items:center;">
+            <select id="coord-event-filter" class="form-control" style="min-width:220px; width:auto;" aria-label="Filter by event">
+              <option value="all">All Events</option>
+            </select>
+
+            <div class="search-input-wrap" style="min-width:220px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="search" id="coord-search" class="form-control" placeholder="Search Reg ID, name, roll no, team..." />
+            </div>
+
+            <select id="coord-payment-filter" class="form-control" style="width:150px;" aria-label="Filter by payment">
+              <option value="all">All Payments</option>
+              <option value="paid">Paid</option>
+              <option value="free">Free</option>
+              <option value="pending">Pending</option>
+            </select>
+
+            <select id="coord-checkin-filter" class="form-control" style="width:155px;" aria-label="Filter by check-in">
+              <option value="all">All Check-ins</option>
+              <option value="yes">Checked In</option>
+              <option value="no">Not Checked In</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="coord-table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../../js/seed.js"></script>
+  <script defer src="../../js/api.js"></script>
+  <script defer src="../../js/scene3d.js"></script>
+  <script defer src="../../js/motion.js"></script>
+  <script defer src="../../js/common.js"></script>
+  <script defer src="../../js/coordinator.js"></script>
+</body>
+</html>

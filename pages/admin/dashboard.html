@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Admin Console</title>
+  <meta name="description" content="Event Verse ✦ — Manage campus events, capacities, and revenue." />
+  <meta property="og:image" content="../../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/pages.css" />
+</head>
+<body data-root="../..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="admin-shell">
+        <aside class="admin-sidebar" aria-label="Admin Navigation">
+          <div class="admin-sidebar-label">Admin Workspace</div>
+          <a href="dashboard.html" class="admin-side-link active">
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span>Events</span>
+          </a>
+          <a href="users.html" class="admin-side-link" id="sidebar-users-link">
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span>Users</span>
+          </a>
+        </aside>
+
+        <div>
+          <div class="page-header reveal-3d">
+            <div>
+              <h1>Events Management <span class="star-glyph" aria-hidden="true">✦</span></h1>
+              <p class="page-header-subtitle">Monitor event dimensions, manage capacities, and publish experiences.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="create-event.html" class="btn btn-primary">+ Create Event ✦</a>
+            </div>
+          </div>
+
+          <!-- KPI Stats -->
+          <section class="grid grid-4 mb-6 reveal-3d" id="admin-stats-grid"></section>
+
+          <!-- Events Management Table -->
+          <section class="card reveal-3d">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <h2 class="card-title">Managed Events</h2>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="search" id="admin-search" class="form-control" style="width:230px;" placeholder="Search events..." />
+                <select id="admin-status-filter" class="form-control" style="width:145px;" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="open">Open Only</option>
+                  <option value="closed">Closed Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" id="admin-events-table-wrap"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../../js/seed.js"></script>
+  <script defer src="../../js/api.js"></script>
+  <script defer src="../../js/scene3d.js"></script>
+  <script defer src="../../js/motion.js"></script>
+  <script defer src="../../js/common.js"></script>
+  <script defer src="../../js/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="ogBg" cx="30%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#201630"/>
+      <stop offset="55%" stop-color="#0E0A14"/>
+      <stop offset="100%" stop-color="#08060C"/>
+    </radialGradient>
+    <linearGradient id="ogStar" x1="180" y1="155" x2="430" y2="475" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E93"/>
+      <stop offset="55%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#B8FF3C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+  <circle cx="300" cy="315" r="220" fill="#FF2E93" fill-opacity="0.14"/>
+  <circle cx="960" cy="140" r="190" fill="#A855F7" fill-opacity="0.14"/>
+  <circle cx="880" cy="520" r="170" fill="#B8FF3C" fill-opacity="0.08"/>
+  <path d="M300 135C314 238 377 301 480 315C377 329 314 392 300 495C286 392 223 329 120 315C223 301 286 238 300 135Z" fill="url(#ogStar)"/>
+  <text x="540" y="295" font-family="Syne, Segoe UI, sans-serif" font-size="76" font-weight="800" fill="#F4EEFF" letter-spacing="-2">Event Verse</text>
+  <path d="M1035 218C1038.5 240.5 1049.5 251.5 1072 255C1049.5 258.5 1038.5 269.5 1035 292C1031.5 269.5 1020.5 258.5 998 255C1020.5 251.5 1031.5 240.5 1035 218Z" fill="#FF2E93"/>
+  <text x="544" y="362" font-family="Plus Jakarta Sans, Segoe UI, sans-serif" font-size="30" fill="#B9AEC9">Where events live in another dimension.</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="evStarGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E93"/>
+      <stop offset="55%" stop-color="#C042DA"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <radialGradient id="evBackGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF2E93" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#A855F7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#08060C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="evGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#evBackGlow)"/>
+  <path d="M32 6C34.2 21.5 42.5 29.8 58 32C42.5 34.2 34.2 42.5 32 58C29.8 42.5 21.5 34.2 6 32C21.5 29.8 29.8 21.5 32 6Z"
+        fill="url(#evStarGrad)" filter="url(#evGlow)"/>
+  <path d="M32 15C33.3 24.4 39.6 30.7 49 32C39.6 33.3 33.3 39.6 32 49C30.7 39.6 24.4 33.3 15 32C24.4 30.7 30.7 24.4 32 15Z"
+        fill="#F4EEFF" fill-opacity="0.22"/>
+</svg>

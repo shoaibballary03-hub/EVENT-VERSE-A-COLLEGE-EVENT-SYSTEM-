@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — My Profile</title>
+  <meta name="description" content="Event Verse ✦ — Manage your profile picture, mobile number, date of birth, and campus designation." />
+  <meta property="og:image" content="../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body data-root="..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="#" id="profile-back-link">Dashboard</a>
+        <span class="star-glyph" aria-hidden="true">✦</span>
+        <span>My Profile</span>
+      </nav>
+
+      <div class="page-header reveal-3d">
+        <div>
+          <h1>My Profile <span class="star-glyph" aria-hidden="true">✦</span></h1>
+          <p class="page-header-subtitle">Update your profile picture, personal details, and campus designation.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#" id="profile-home-btn" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+      </div>
+
+      <form id="profile-form" class="split-layout" novalidate>
+        <!-- Left: Personal & Campus Details Form -->
+        <div>
+          <div class="card mb-4 reveal-3d">
+            <div class="card-header">
+              <h2 class="card-title">Personal Information</h2>
+              <span class="badge badge-primary" id="profile-role-badge">Member</span>
+            </div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-name">Full Name <span class="required">*</span></label>
+                  <input type="text" id="prof-name" class="form-control" placeholder="Your full name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-email">Email Address</label>
+                  <input type="email" id="prof-email" class="form-control" readonly style="opacity:0.75; cursor:not-allowed;" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-phone">Mobile Number <span class="required">*</span></label>
+                  <input type="tel" id="prof-phone" class="form-control" placeholder="10-digit mobile number" required />
+                  <div class="form-hint">Used for event updates and registration contact.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-dob">Date of Birth</label>
+                  <input type="date" id="prof-dob" class="form-control" />
+                  <div class="form-hint" id="prof-age-hint"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-4 reveal-3d">
+            <div class="card-header">
+              <h2 class="card-title">Campus Designation &amp; Department</h2>
+            </div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-designation">Campus Designation <span class="required">*</span></label>
+                  <select id="prof-designation" class="form-control" required>
+                    <option value="">Select designation...</option>
+                    <option value="Student">Student</option>
+                    <option value="Assistant Professor">Assistant Professor</option>
+                    <option value="Associate Professor">Associate Professor</option>
+                    <option value="Professor">Professor</option>
+                    <option value="HOD (Head of Department)">HOD (Head of Department)</option>
+                    <option value="Dean">Dean</option>
+                    <option value="Principal">Principal</option>
+                    <option value="Event Coordinator">Event Coordinator</option>
+                    <option value="Club President">Club President</option>
+                    <option value="Lab Instructor">Lab Instructor</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-dept">Department</label>
+                  <select id="prof-dept" class="form-control">
+                    <option value="CSE">CSE</option>
+                    <option value="IT">IT</option>
+                    <option value="ECE">ECE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="ME">ME</option>
+                    <option value="BBA">BBA</option>
+                    <option value="Design">Design</option>
+                    <option value="Administration">Administration</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group hidden" id="prof-custom-designation-wrap">
+                <label class="form-label" for="prof-custom-designation">Specify Designation <span class="required">*</span></label>
+                <input type="text" id="prof-custom-designation" class="form-control" placeholder="e.g., Visiting Faculty, Cultural Secretary" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="prof-roll">Roll No / Employee ID</label>
+                  <input type="text" id="prof-roll" class="form-control" placeholder="Institutional ID" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-year">Academic Year / Cadre</label>
+                  <select id="prof-year" class="form-control">
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                    <option value="Faculty / Staff">Faculty / Staff</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="prof-bio">About / Bio (Optional)</label>
+                <textarea id="prof-bio" class="form-control" placeholder="Short bio, club roles, or areas of interest..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px;">
+            <button type="button" class="btn btn-danger-outline" id="profile-logout-btn">Logout</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="save-profile-btn">Save Profile ✦</button>
+          </div>
+        </div>
+
+        <!-- Right: Profile Picture & Live Identity Card -->
+        <aside class="sticky-preview">
+          <div class="card reveal-3d">
+            <div class="card-header">
+              <h3 class="card-title">Profile Picture</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="remove-avatar-btn">Remove Photo</button>
+            </div>
+            <div class="card-body">
+              <div class="profile-avatar-stage">
+                <div class="profile-avatar-ring">
+                  <div class="profile-avatar-inner" id="avatar-preview-box">U</div>
+                </div>
+                <div class="font-bold" style="font-size:1.1rem;" id="card-preview-name">Member</div>
+                <div class="text-sm text-primary-color font-semibold mt-1" id="card-preview-designation">Campus Member</div>
+                <div class="text-xs text-muted mt-1 mb-4" id="card-preview-meta"></div>
+
+                <div class="profile-dropzone" id="avatar-dropzone">
+                  <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+                  <div class="text-sm font-semibold">Click or drop photo to upload</div>
+                  <div class="text-xs text-muted mt-1">JPG, PNG, or WebP — auto-cropped to square</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../js/seed.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/scene3d.js"></script>
+  <script defer src="../js/motion.js"></script>
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/profile.js"></script>
+</body>
+</html>

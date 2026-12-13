@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Admin User Management</title>
+  <meta name="description" content="Event Verse ✦ — Manage users, roles, account statuses, and audit history." />
+  <meta property="og:image" content="../../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/pages.css" />
+</head>
+<body data-root="../..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="admin-shell">
+        <aside class="admin-sidebar" aria-label="Admin Navigation">
+          <div class="admin-sidebar-label">Admin Workspace</div>
+          <a href="dashboard.html" class="admin-side-link">
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span>Events</span>
+          </a>
+          <a href="users.html" class="admin-side-link active">
+            <span class="star-glyph" aria-hidden="true">✦</span>
+            <span>Users</span>
+          </a>
+        </aside>
+
+        <div>
+          <div class="page-header reveal-3d">
+            <div>
+              <h1>Users &amp; Access <span class="star-glyph" aria-hidden="true">✦</span></h1>
+              <p class="page-header-subtitle">Manage platform accounts, roles, account statuses, and security audit trails.</p>
+            </div>
+            <div class="badge badge-primary" id="users-total-badge">0 Users</div>
+          </div>
+
+          <section class="card reveal-3d">
+            <div class="card-header" style="flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; flex-wrap:wrap; gap:10px; flex:1; align-items:center;">
+                <div class="search-input-wrap" style="min-width:210px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input type="search" id="users-search" class="form-control" placeholder="Search name or email..." />
+                </div>
+
+                <select id="users-role-filter" class="form-control" style="width:140px;" aria-label="Filter by role">
+                  <option value="all">All Roles</option>
+                  <option value="student">Student</option>
+                  <option value="organizer">Organizer</option>
+                  <option value="coordinator">Coordinator</option>
+                  <option value="admin">Admin</option>
+                </select>
+
+                <select id="users-status-filter" class="form-control" style="width:145px;" aria-label="Filter by status">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="suspended">Suspended</option>
+                  <option value="pending">Pending</option>
+                </select>
+
+                <input type="date" id="users-joined-after" class="form-control" style="width:155px;" title="Joined on or after" aria-label="Joined on or after" />
+              </div>
+            </div>
+
+            <div class="table-wrap" id="users-table-wrap"></div>
+
+            <div class="pagination-bar" id="users-pagination"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sticky Bulk Action Bar -->
+  <div class="bulk-action-bar" id="bulk-action-bar" role="region" aria-label="Bulk user actions">
+    <span class="text-sm font-semibold" id="bulk-selected-count">0 selected</span>
+    <button type="button" class="btn btn-secondary btn-sm" id="bulk-suspend-btn">Suspend</button>
+    <button type="button" class="btn btn-success btn-sm" id="bulk-reactivate-btn">Reactivate</button>
+    <button type="button" class="btn btn-danger-outline btn-sm" id="bulk-delete-btn">Delete</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="bulk-clear-btn">Clear</button>
+  </div>
+
+  <!-- Slide-In User Detail & Audit History Drawer -->
+  <div class="drawer-backdrop" id="user-drawer-backdrop" aria-hidden="true">
+    <aside class="admin-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-user-name">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawer-user-name" style="margin:0;">User Details</h3>
+          <div class="text-xs text-muted" id="drawer-user-email"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="close-drawer-btn" aria-label="Close drawer">&times;</button>
+      </div>
+      <div style="padding:12px 24px 0; border-bottom:1px solid var(--glass-border);">
+        <div class="segmented" style="margin-bottom:12px;">
+          <button type="button" class="segmented-btn active" id="drawer-tab-profile" data-dtab="profile">Profile &amp; Events</button>
+          <button type="button" class="segmented-btn" id="drawer-tab-history" data-dtab="history">History</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../../js/seed.js"></script>
+  <script defer src="../../js/api.js"></script>
+  <script defer src="../../js/scene3d.js"></script>
+  <script defer src="../../js/motion.js"></script>
+  <script defer src="../../js/common.js"></script>
+  <script defer src="../../js/admin-users.js"></script>
+</body>
+</html>

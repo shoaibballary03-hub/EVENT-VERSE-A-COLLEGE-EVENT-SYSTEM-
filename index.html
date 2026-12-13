@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Where events live in another dimension</title>
+  <meta name="description"
+    content="Event Verse ✦ — Discover, create, host, and join campus events in a dark 3D dimension." />
+  <meta property="og:title" content="Event Verse ✦" />
+  <meta property="og:description" content="Where events live in another dimension." />
+  <meta property="og:image" content="assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+
+<body data-root=".">
+  <!-- Ambient Blobs & 2.5% Animated Grain -->
+  <div class="ev-ambient-blobs" aria-hidden="true">
+    <div class="ev-blob ev-blob-magenta"></div>
+    <div class="ev-blob ev-blob-violet"></div>
+    <div class="ev-blob ev-blob-lime"></div>
+  </div>
+  <div class="ev-grain-overlay" aria-hidden="true"></div>
+
+  <main class="login-page">
+    <!-- Left ~55%: Live 3D WebGL Stage -->
+    <section class="login-stage" aria-label="Event Verse 3D Showcase">
+      <canvas id="login-3d-canvas" aria-hidden="true"></canvas>
+
+      <!-- CSS-Only Fallback for Reduced Motion / Low-End Devices -->
+      <div id="login-3d-fallback" class="login-3d-fallback" aria-hidden="true">
+        <img src="assets/images/logo.svg" alt="" class="css-star-hero" />
+      </div>
+
+      <div class="login-stage-top">
+        <div class="login-stage-badge">
+          <span class="star-glyph" aria-hidden="true">✦</span>
+          <span>Live WebGL Experience</span>
+        </div>
+      </div>
+
+      <div class="login-stage-bottom">
+        <h1>
+          Where events live in
+          <span class="login-gradient-text">another dimension.</span>
+        </h1>
+        <p style="font-size:1rem; max-width:440px;">
+          Discover hackathons, arena esports, cultural nights, and hands-on labs —
+          built for solo creators and full squads.
+        </p>
+
+        <div class="login-stage-metrics">
+          <div class="stage-metric">
+            <strong>Real-Time 3D</strong>
+            <span>WebGL Experience</span>
+          </div>
+          <div class="stage-metric">
+            <strong>Solo &amp; Squad</strong>
+            <span>Instant ✦ Passes</span>
+          </div>
+          <div class="stage-metric">
+            <strong>Unified Hub</strong>
+            <span>Join · Host · Check-in</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right ~45%: Floating Tilting Glass Auth Card -->
+    <section class="login-auth-column" aria-label="Authentication">
+      <div class="auth-glass-card" id="auth-glass-card">
+        <div class="auth-header">
+          <a href="index.html" class="brand">
+            <img src="assets/images/logo.svg" alt="Event Verse ✦" class="brand-logo" />
+            <span class="brand-wordmark">
+              <span>Event Verse</span>
+              <span class="brand-star" aria-hidden="true">✦</span>
+            </span>
+          </a>
+        </div>
+
+        <div id="active-session-banner" class="alert alert-info mb-4 hidden"></div>
+
+        <!-- Sign In / Create Account Animated Toggle -->
+        <div class="auth-mode-switch" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-mode-btn active" id="mode-signin-btn" data-mode="signin" role="tab"
+            aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" class="auth-mode-btn" id="mode-signup-btn" data-mode="signup" role="tab"
+            aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <form id="login-form" novalidate>
+          <!-- Create Account Extra Fields -->
+          <div id="signup-extra-fields" class="hidden">
+            <div class="float-field">
+              <svg class="float-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <input type="text" id="login-name" class="float-input" placeholder=" " autocomplete="name" />
+              <label class="float-label" for="login-name">Full Name</label>
+            </div>
+
+            <div class="form-row mb-2">
+              <div>
+                <label class="form-label" for="signup-role">Account Role</label>
+                <select id="signup-role" class="form-control">
+                  <option value="student">Student</option>
+                  <option value="admin">Organizer / Admin</option>
+                  <option value="coordinator">Coordinator</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="login-dept">Department</label>
+                <select id="login-dept" class="form-control">
+                  <option value="CSE">CSE</option>
+                  <option value="IT">IT</option>
+                  <option value="ECE">ECE</option>
+                  <option value="EEE">EEE</option>
+                  <option value="ME">ME</option>
+                  <option value="BBA">BBA</option>
+                  <option value="Design">Design</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-roll">Roll No / Institutional ID</label>
+              <input type="text" id="login-roll" class="form-control" placeholder="Institutional ID (optional)" />
+            </div>
+
+            <div class="form-group hidden" id="coordinator-event-group">
+              <div class="alert alert-info" style="padding:10px 12px; font-size:0.82rem;">
+                <span><span class="star-glyph" aria-hidden="true">✦</span> Coordinators are assigned to specific events
+                  by the <strong>Admin</strong> during event creation.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="float-field">
+            <svg class="float-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <input type="email" id="login-email" class="float-input" placeholder=" " autocomplete="email" required />
+            <label class="float-label" for="login-email">Email Address</label>
+          </div>
+
+          <!-- Password + Show/Hide Toggle -->
+          <div class="float-field">
+            <svg class="float-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input type="password" id="login-password" class="float-input" placeholder=" "
+              autocomplete="current-password" required />
+            <label class="float-label" for="login-password">Password</label>
+            <button type="button" class="pw-toggle-btn" id="pw-toggle-btn" aria-label="Show password">
+              <svg id="pw-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="pw-eye-closed" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Password Strength Meter -->
+          <div id="pw-strength-wrap" class="pw-strength-wrap hidden">
+            <div class="pw-strength-track">
+              <div id="pw-strength-bar" class="pw-strength-bar"></div>
+            </div>
+            <div class="pw-strength-meta">
+              <span>Password strength (8+ chars, letter &amp; number)</span>
+              <span id="pw-strength-label">Weak</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="forgot-pw-btn"
+              style="padding:4px 8px; font-size:0.78rem; color:var(--text-secondary);">
+              Forgot password?
+            </button>
+          </div>
+
+          <!-- Inline ARIA-Live Error Messaging -->
+          <div id="auth-error-banner" class="auth-error-banner" role="alert" aria-live="polite"></div>
+
+          <!-- Primary Gradient CTA with Spinner -> Check Morph -->
+          <button type="submit" class="btn btn-primary btn-lg btn-block btn-auth-submit" id="login-submit-btn">
+            <span class="btn-label">Sign In ✦</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-check" aria-hidden="true">✓ Access Granted</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="js/seed.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/common.js"></script>
+  <script defer src="js/scene3d.js"></script>
+  <script defer src="js/motion.js"></script>
+  <script defer src="js/login.js"></script>
+</body>
+
+</html>

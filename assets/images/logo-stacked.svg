@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130" fill="none">
+  <defs>
+    <linearGradient id="evStack" x1="92" y1="12" x2="148" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF2E93"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <radialGradient id="evStackGlow" cx="50%" cy="32%" r="45%">
+      <stop offset="0%" stop-color="#FF2E93" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#08060C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="130" rx="18" fill="#0E0A14"/>
+  <circle cx="120" cy="40" r="38" fill="url(#evStackGlow)"/>
+  <path d="M120 12C122.4 28.6 131.4 37.6 148 40C131.4 42.4 122.4 51.4 120 68C117.6 51.4 108.6 42.4 92 40C108.6 37.6 117.6 28.6 120 12Z" fill="url(#evStack)"/>
+  <text x="112" y="102" font-family="Syne, Segoe UI, sans-serif" font-size="24" font-weight="800" fill="#F4EEFF" text-anchor="middle" letter-spacing="-0.8">Event Verse</text>
+  <path d="M196 81C196.7 85.4 198.6 87.3 203 88C198.6 88.7 196.7 90.6 196 95C195.3 90.6 193.4 88.7 189 88C193.4 87.3 195.3 85.4 196 81Z" fill="#FF2E93"/>
+</svg>

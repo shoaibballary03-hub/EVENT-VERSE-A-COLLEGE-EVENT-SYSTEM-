@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Explore Campus Events</title>
+  <meta name="description" content="Event Verse ✦ — Where events live in another dimension." />
+  <meta property="og:image" content="../../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/pages.css" />
+</head>
+<body data-root="../..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header reveal-3d">
+        <div>
+          <h1>Explore Events <span class="star-glyph" aria-hidden="true">✦</span></h1>
+          <p class="page-header-subtitle">Discover competitions, workshops, cultural nights, and campus tournaments.</p>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Student view switch">
+          <button type="button" class="segmented-btn active" id="tab-explore-btn" data-view="explore">Explore Events</button>
+          <button type="button" class="segmented-btn" id="tab-myregs-btn" data-view="myregs">
+            My Passes <span id="my-regs-count" class="badge badge-primary" style="margin-left:4px;">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Explore View -->
+      <section id="explore-view">
+        <div class="filter-toolbar reveal-3d">
+          <div class="filter-top-row">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="search" id="search-input" class="form-control" placeholder="Search events, clubs, venues..." />
+            </div>
+
+            <select id="filter-payment" class="form-control" style="width:auto; min-width:130px;" aria-label="Filter by fee">
+              <option value="all">All Fees</option>
+              <option value="free">Free Only</option>
+              <option value="paid">Paid Only</option>
+            </select>
+
+            <select id="filter-mode" class="form-control" style="width:auto; min-width:135px;" aria-label="Filter by participation mode">
+              <option value="all">Solo &amp; Group</option>
+              <option value="solo">Solo Only</option>
+              <option value="group">Group / Team</option>
+            </select>
+
+            <select id="sort-events" class="form-control" style="width:auto; min-width:155px;" aria-label="Sort events">
+              <option value="date_asc">Soonest First</option>
+              <option value="popular">Most Popular</option>
+              <option value="fee_asc">Fee: Low to High</option>
+            </select>
+          </div>
+
+          <div class="category-pills" id="category-pills">
+            <button type="button" class="pill-btn active" data-category="all">✦ All Categories</button>
+            <button type="button" class="pill-btn" data-category="Technical">Technical</button>
+            <button type="button" class="pill-btn" data-category="Cultural">Cultural</button>
+            <button type="button" class="pill-btn" data-category="Sports">Sports</button>
+            <button type="button" class="pill-btn" data-category="Workshop">Workshop</button>
+            <button type="button" class="pill-btn" data-category="Management">Management</button>
+          </div>
+        </div>
+
+        <div id="events-grid" class="grid grid-3"></div>
+      </section>
+
+      <!-- My Registrations View -->
+      <section id="myregs-view" class="hidden">
+        <div id="myregs-list" class="grid grid-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../../js/seed.js"></script>
+  <script defer src="../../js/api.js"></script>
+  <script defer src="../../js/scene3d.js"></script>
+  <script defer src="../../js/motion.js"></script>
+  <script defer src="../../js/common.js"></script>
+  <script defer src="../../js/student-events.js"></script>
+</body>
+</html>

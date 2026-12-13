@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Verse ✦ — Create / Edit Event</title>
+  <meta name="description" content="Event Verse ✦ — Create or edit an event." />
+  <meta property="og:image" content="../../assets/images/og-image.svg" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/layout.css" />
+  <link rel="stylesheet" href="../../css/components.css" />
+  <link rel="stylesheet" href="../../css/pages.css" />
+</head>
+
+<body data-root="../..">
+  <div id="navbar-mount"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="dashboard.html">Admin Console</a>
+        <span class="star-glyph" aria-hidden="true">✦</span>
+        <span id="crumb-mode">Create Event</span>
+      </nav>
+
+      <div class="page-header reveal-3d">
+        <div>
+          <h1 id="form-page-title">Create New Event <span class="star-glyph" aria-hidden="true">✦</span></h1>
+          <p class="page-header-subtitle">Configure schedule, poster artwork, participation rules, and ticket pricing.
+          </p>
+        </div>
+        <a href="dashboard.html" class="btn btn-secondary">← Back to Dashboard</a>
+      </div>
+
+      <form id="event-form" class="split-layout" novalidate>
+        <!-- Left Form -->
+        <div>
+          <div class="card mb-4">
+            <div class="card-header">
+              <h2 class="card-title">Event Information</h2>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label" for="evt-title">Event Title <span class="required">*</span></label>
+                <input type="text" id="evt-title" class="form-control" placeholder="e.g., CodeSprint 2027" required />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="evt-category">Category <span class="required">*</span></label>
+                  <select id="evt-category" class="form-control">
+                    <option value="Technical">Technical</option>
+                    <option value="Cultural">Cultural</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Management">Management</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="evt-organizer">Organizing Club / Dept <span
+                      class="required">*</span></label>
+                  <input type="text" id="evt-organizer" class="form-control" placeholder="e.g., ACM Student Chapter"
+                    required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="evt-description">Description <span class="required">*</span></label>
+                <textarea id="evt-description" class="form-control"
+                  placeholder="Describe what participants will experience, prizes, and highlights..."
+                  required></textarea>
+              </div>
+
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label class="form-label" for="evt-date">Event Date <span class="required">*</span></label>
+                  <input type="date" id="evt-date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="evt-time">Start Time <span class="required">*</span></label>
+                  <input type="time" id="evt-time" class="form-control" value="10:00" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="evt-deadline">Reg. Deadline <span class="required">*</span></label>
+                  <input type="date" id="evt-deadline" class="form-control" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="evt-venue">Venue <span class="required">*</span></label>
+                  <input type="text" id="evt-venue" class="form-control" placeholder="e.g., Main Auditorium" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="evt-capacity">Max Capacity (Seats / Teams) <span
+                      class="required">*</span></label>
+                  <input type="number" id="evt-capacity" class="form-control" min="1" value="60" required />
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="evt-rules">Rules &amp; Guidelines (one per line)</label>
+                <textarea id="evt-rules" class="form-control"
+                  placeholder="Valid college ID required.&#10;Report 15 minutes before start time."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Participation & Pricing Toggles -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h2 class="card-title">Participation &amp; Fee Settings</h2>
+            </div>
+            <div class="card-body">
+              <div class="toggle-card mb-4">
+                <div>
+                  <div class="font-semibold">Team / Group Participation</div>
+                  <div class="text-xs text-muted">Enable if students register as squads instead of solo entries.</div>
+                </div>
+                <label class="switch" aria-label="Toggle group participation">
+                  <input type="checkbox" id="toggle-group" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div id="group-size-fields" class="form-row mb-4 hidden">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="evt-min-team">Min Team Size</label>
+                  <input type="number" id="evt-min-team" class="form-control" min="2" max="15" value="2" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="evt-max-team">Max Team Size</label>
+                  <input type="number" id="evt-max-team" class="form-control" min="2" max="20" value="4" />
+                </div>
+              </div>
+
+              <div class="toggle-card mb-4">
+                <div>
+                  <div class="font-semibold">Paid Event Registration</div>
+                  <div class="text-xs text-muted">Charge an entry fee during student registration.</div>
+                </div>
+                <label class="switch" aria-label="Toggle paid event">
+                  <input type="checkbox" id="toggle-paid" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div id="paid-fee-fields" class="hidden">
+                <div class="form-row mb-4">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="evt-fee">Registration Fee (₹) <span class="required">*</span></label>
+                    <input type="number" id="evt-fee" class="form-control" min="1" value="200" />
+                  </div>
+                  <div class="form-group" id="fee-type-group" style="margin-bottom:0;">
+                    <label class="form-label" for="evt-fee-type">Fee Applies</label>
+                    <select id="evt-fee-type" class="form-control">
+                      <option value="per_team">Per Team (Flat Fee)</option>
+                      <option value="per_person">Per Participant</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="evt-upi-id">Organizer UPI ID (Optional)</label>
+                  <input type="text" id="evt-upi-id" class="form-control" placeholder="e.g., club@upi" />
+                  <div class="form-hint">Displayed alongside your QR scanner for students paying from mobile.</div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label class="form-label" style="margin:0;">Payment QR Code Screenshot <span
+                        class="required">*</span></label>
+                    <button type="button" class="btn btn-ghost btn-sm hidden" id="clear-qr-btn">Remove QR</button>
+                  </div>
+                  <div class="poster-dropzone" id="qr-dropzone">
+                    <input type="file" id="evt-qr-input" accept="image/*" class="hidden" />
+                    <div id="qr-dropzone-empty">
+                      <div class="font-semibold">Upload Payment QR Screenshot </div>
+                      <div class="text-xs text-muted mt-1">Students will scan this QR code to pay before submitting
+                        registration</div>
+                    </div>
+                    <div id="qr-preview-wrap" class="hidden"
+                      style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+                      <img id="evt-qr-preview" alt="Payment QR Preview"
+                        style="width:180px; height:180px; object-fit:contain; border-radius:12px; background:#F4EEFF; padding:8px;" />
+                      <span class="badge badge-success">✓ QR Code Attached</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="toggle-card mt-4">
+                <div>
+                  <div class="font-semibold">Registration Open Immediately</div>
+                  <div class="text-xs text-muted">Uncheck to save as Closed / Draft.</div>
+                </div>
+                <label class="switch" aria-label="Toggle registration open">
+                  <input type="checkbox" id="toggle-open" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Assign Coordinators -->
+          <div class="card mb-4">
+            <div class="card-header" style="flex-wrap:wrap; gap:10px;">
+              <div>
+                <h2 class="card-title">Assign Coordinator(s) <span class="star-glyph" aria-hidden="true">✦</span></h2>
+                <div class="text-xs text-muted">Selected coordinators will manage check-ins, payment receipts, and CSV exports for this event.</div>
+              </div>
+              <span class="badge badge-primary" id="coord-selected-count">0 assigned</span>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <input type="search" id="coord-search-input" class="form-control"
+                  placeholder="Filter coordinators by name, email, or department..." autocomplete="off" />
+              </div>
+              <div id="coord-picker-mount"></div>
+            </div>
+          </div>
+
+          <!-- Poster Upload & Presets -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h2 class="card-title">Event Poster</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="clear-poster-btn">Use Default Fallback</button>
+            </div>
+            <div class="card-body">
+              <div class="poster-dropzone" id="poster-dropzone">
+                <input type="file" id="poster-file-input" accept="image/*" class="hidden" />
+                <div class="font-semibold">Drop an image here or click to upload</div>
+                <div class="text-xs text-muted mt-1">PNG, JPG, or SVG (16:9 recommended — auto-resized for storage)
+                </div>
+              </div>
+
+              <div class="form-group mt-4">
+                <label class="form-label" for="evt-poster-url">Or Paste Image URL</label>
+                <input type="url" id="evt-poster-url" class="form-control" placeholder="https://..." />
+              </div>
+
+              <div>
+                <div class="form-label">Or Choose a Preset Cover</div>
+                <div class="preset-posters" id="preset-posters"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; justify-content:flex-end;">
+            <a href="dashboard.html" class="btn btn-secondary btn-lg">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg" id="save-event-btn">Publish Event ✦</button>
+          </div>
+        </div>
+
+        <!-- Right Live Preview -->
+        <aside class="sticky-preview">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Live Card Preview</h3>
+              <span class="badge badge-primary">Real-time ✦</span>
+            </div>
+            <div class="card-body" id="live-preview-mount"></div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script defer src="../../js/seed.js"></script>
+  <script defer src="../../js/api.js"></script>
+  <script defer src="../../js/scene3d.js"></script>
+  <script defer src="../../js/motion.js"></script>
+  <script defer src="../../js/common.js"></script>
+  <script defer src="../../js/admin-create-event.js"></script>
+</body>
+
+</html>
