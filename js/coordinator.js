@@ -5,11 +5,57 @@
   'use strict';
 
   function csvCell(val) {
-    const str = String(val ?? '');
+    let str = String(val ?? '').replace(/\r?\n/g, ' ');
+    // Prevent Excel formula / #NAME? errors on leading =, +, -, @ (keep pure negative numbers intact)
+    if (/^[=+\t\r@]/.test(str) || (/^-/.test(str) && !/^-\d+(\.\d+)?$/.test(str))) {
+      str = `'${str}`;
+    }
     if (/[",\n\r]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;
+  }
+
+  function downloadCsvFile(filename, csvText) {
+    const csvWithBom = '\uFEFF' + csvText;
+    const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' });
+
+    if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
+      window.navigator.msSaveOrOpenBlob(blob, filename);
+      return;
+    }
+
+    if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+      }, 150);
+      // Defer revoking blob URL so Chrome/Edge/Safari finish reading it before cleanup
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          /* ignore */
+        }
+      }, 15000);
+      return;
+    }
+
+    const fallbackLink = document.createElement('a');
+    fallbackLink.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvWithBom);
+    fallbackLink.setAttribute('download', filename);
+    fallbackLink.style.display = 'none';
+    document.body.appendChild(fallbackLink);
+    fallbackLink.click();
+    setTimeout(() => {
+      if (fallbackLink.parentNode) fallbackLink.parentNode.removeChild(fallbackLink);
+    }, 150);
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -29,6 +75,69 @@
     const exportBtn = document.getElementById('export-csv-btn');
 
     let currentRows = [];
+
+    function handleCsvExport() {
+      if (!currentRows.length) {
+        CES.common.showToast('No participant registrations available to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Registration ID',
+        'Event Title',
+        'Mode',
+        'Team Name',
+        'Leader Name',
+        'Leader Roll No',
+        'Department',
+        'Leader Email',
+        'Leader Phone',
+        'Member Count',
+        'All Members',
+        'Amount (INR)',
+        'Payment Status',
+        'Payment Method',
+        'Transaction / UTR ID',
+        'Checked In',
+        'Registered At'
+      ];
+
+      const lines = [headers.map(csvCell).join(',')];
+
+      currentRows.forEach((r) => {
+        const memberSummary = (r.members || [])
+          .map((m) => `${m.name || ''} (${m.rollNo || ''})`)
+          .join('; ');
+        const row = [
+          r.regId || '',
+          r.eventTitle || '',
+          r.participationType || 'solo',
+          r.teamName || 'N/A',
+          r.leaderName || '',
+          r.leaderRollNo || '',
+          r.department || '',
+          r.leaderEmail || '',
+          r.leaderPhone || '',
+          (r.members || []).length,
+          memberSummary,
+          r.amountPaid || 0,
+          r.paymentStatus || '',
+          r.paymentMethod || '',
+          r.transactionRef || '',
+          r.checkedIn ? 'Yes' : 'No',
+          r.registeredAt || ''
+        ];
+        lines.push(row.map(csvCell).join(','));
+      });
+
+      const filename = `eventverse-participants-${new Date().toISOString().slice(0, 10)}.csv`;
+      downloadCsvFile(filename, lines.join('\r\n'));
+      CES.common.showToast(`Exported ${currentRows.length} registrations to CSV.`, 'success');
+    }
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', handleCsvExport);
+    }
 
     // Populate event dropdown scoped to coordinator's assigned events (admins see all)
     const allEvents = await CES.api.getEvents();
@@ -334,71 +443,6 @@
         });
       });
     }
-
-    exportBtn.addEventListener('click', () => {
-      if (!currentRows.length) {
-        CES.common.showToast('No rows available to export.', 'warning');
-        return;
-      }
-
-      const headers = [
-        'Registration ID',
-        'Event Title',
-        'Mode',
-        'Team Name',
-        'Leader Name',
-        'Leader Roll No',
-        'Department',
-        'Leader Email',
-        'Leader Phone',
-        'Member Count',
-        'All Members',
-        'Amount (INR)',
-        'Payment Status',
-        'Payment Method',
-        'Checked In',
-        'Registered At'
-      ];
-
-      const lines = [headers.map(csvCell).join(',')];
-
-      currentRows.forEach((r) => {
-        const memberSummary = (r.members || [])
-          .map((m) => `${m.name} (${m.rollNo})`)
-          .join('; ');
-        const row = [
-          r.regId,
-          r.eventTitle,
-          r.participationType,
-          r.teamName || 'N/A',
-          r.leaderName,
-          r.leaderRollNo,
-          r.department,
-          r.leaderEmail,
-          r.leaderPhone,
-          (r.members || []).length,
-          memberSummary,
-          r.amountPaid || 0,
-          r.paymentStatus,
-          r.paymentMethod,
-          r.checkedIn ? 'Yes' : 'No',
-          r.registeredAt
-        ];
-        lines.push(row.map(csvCell).join(','));
-      });
-
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `eventverse-participants-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      CES.common.showToast(`Exported ${currentRows.length} registrations to CSV.`, 'success');
-    });
 
     eventFilter.addEventListener('change', renderTable);
     searchInput.addEventListener('input', renderTable);
