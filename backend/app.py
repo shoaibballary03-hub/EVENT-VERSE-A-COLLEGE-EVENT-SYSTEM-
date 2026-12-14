@@ -1,6 +1,7 @@
 """
-app.py — Event Verse ✦ Python + MySQL Backend & Static Server
-Zero external web framework required (uses Python stdlib ThreadingHTTPServer + PyMySQL).
+app.py — Event Verse ✦ Python + MySQL Serverless & Local Backend
+Compatible with Vercel Python Serverless Functions (BaseHTTPRequestHandler)
+and local development via ThreadingHTTPServer.
 """
 
 import hashlib
@@ -16,13 +17,39 @@ import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-from db import check_health, get_connection, init_schema
+from db import check_health, ensure_schema_ready, get_connection, init_schema
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PORT = int(os.environ.get('PORT', '5000'))
+_EPHEMERAL_SECRET = secrets.token_hex(32)
+
+
+def get_secret_key() -> str:
+    return (os.environ.get('APP_SECRET_KEY') or os.environ.get('SECRET_KEY') or _EPHEMERAL_SECRET).strip()
+
+
+def sign_session_token(raw_token: str) -> str:
+    sig = hmac.new(get_secret_key().encode('utf-8'), raw_token.encode('utf-8'), hashlib.sha256).hexdigest()[:24]
+    return f'{raw_token}.{sig}'
+
+
+def normalize_api_path(raw_path: str) -> tuple[str, dict]:
+    parsed = urllib.parse.urlparse(raw_path or '/')
+    pathname = urllib.parse.unquote(parsed.path or '/')
+    qs = urllib.parse.parse_qs(parsed.query)
+    if pathname == '/api/index' and '__path' in qs:
+        sub = '/' + str(qs['__path'][0]).lstrip('/')
+        pathname = sub if sub.startswith('/api/') else f'/api{sub}'
+    elif pathname.startswith('/api/index/'):
+        pathname = '/api/' + pathname[len('/api/index/'):]
+    elif pathname != '/' and not pathname.startswith('/api/') and not (ROOT_DIR / pathname.lstrip('/')).exists():
+        # Handle Vercel rewrites where /api prefix may be stripped before hitting backend root
+        if pathname in ('/health', '/profile', '/coordinators', '/events', '/registrations') or pathname.startswith(('/auth/', '/events/', '/registrations/', '/admin/users')):
+            pathname = f'/api{pathname}'
+    return pathname, qs
 
 
 def utc_now():
@@ -364,6 +391,37 @@ class EventVerseHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         print(f'[EventVerse] {self.address_string()} - {format % args}')
 
+    def get_cors_headers(self):
+        origin = (self.headers.get('Origin') or '').strip()
+        raw_allowed = (os.environ.get('CORS_ALLOW_ORIGINS') or '*').strip()
+        allowed_list = [o.strip().rstrip('/') for o in raw_allowed.split(',') if o.strip()]
+
+        cors = {
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, X-Requested-With',
+            'Access-Control-Max-Age': '86400',
+            'Vary': 'Origin',
+        }
+        if not origin:
+            cors['Access-Control-Allow-Origin'] = '*'
+            return cors
+
+        normalized_origin = origin.rstrip('/')
+        if '*' in allowed_list or normalized_origin in allowed_list:
+            cors['Access-Control-Allow-Origin'] = origin
+            cors['Access-Control-Allow-Credentials'] = 'true'
+        return cors
+
+    def make_session_cookie(self, token: str, clear: bool = False) -> str:
+        proto = (self.headers.get('X-Forwarded-Proto') or 'http').split(',')[0].strip().lower()
+        is_https = proto == 'https'
+        origin = (self.headers.get('Origin') or '').strip()
+        same_site = 'None' if (is_https and origin) else 'Lax'
+        secure_attr = '; Secure' if is_https else ''
+        if clear:
+            return f'ev_token=; Path=/; HttpOnly; SameSite={same_site}{secure_attr}; Max-Age=0'
+        return f'ev_token={urllib.parse.quote(token, safe="")}; Path=/; HttpOnly; SameSite={same_site}{secure_attr}; Max-Age={7 * 24 * 60 * 60}'
+
     def send_json(self, status_code, payload, extra_headers=None):
         body = json.dumps(payload).encode('utf-8')
         self.send_response(status_code)
@@ -372,11 +430,22 @@ class EventVerseHandler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         for k, v in SECURITY_HEADERS.items():
             self.send_header(k, v)
+        for k, v in self.get_cors_headers().items():
+            self.send_header(k, v)
         if extra_headers:
             for k, v in extra_headers.items():
                 self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Content-Length', '0')
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        for k, v in self.get_cors_headers().items():
+            self.send_header(k, v)
+        self.end_headers()
 
     def read_json_body(self):
         length = int(self.headers.get('Content-Length', '0') or '0')
@@ -445,9 +514,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
         return actor
 
     def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        pathname = urllib.parse.unquote(parsed.path)
-        qs = urllib.parse.parse_qs(parsed.query)
+        pathname, qs = normalize_api_path(self.path)
 
         if pathname.startswith('/api/'):
             return self.handle_api_get(pathname, qs)
@@ -467,8 +534,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
         if file_path.is_dir():
             file_path = file_path / 'index.html'
         if not file_path.exists():
-            self.send_error(404)
-            return
+            return self.send_json(404, {'error': 'Route not found.'})
 
         mime, _ = mimetypes.guess_type(str(file_path))
         data = file_path.read_bytes()
@@ -481,18 +547,19 @@ class EventVerseHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
-        parsed = urllib.parse.urlparse(self.path)
-        pathname = urllib.parse.unquote(parsed.path)
+        pathname, _ = normalize_api_path(self.path)
         self.handle_api_write('POST', pathname)
 
+    def do_PUT(self):
+        pathname, _ = normalize_api_path(self.path)
+        self.handle_api_write('PUT', pathname)
+
     def do_PATCH(self):
-        parsed = urllib.parse.urlparse(self.path)
-        pathname = urllib.parse.unquote(parsed.path)
+        pathname, _ = normalize_api_path(self.path)
         self.handle_api_write('PATCH', pathname)
 
     def do_DELETE(self):
-        parsed = urllib.parse.urlparse(self.path)
-        pathname = urllib.parse.unquote(parsed.path)
+        pathname, _ = normalize_api_path(self.path)
         self.handle_api_write('DELETE', pathname)
 
     def handle_api_get(self, pathname, qs):
@@ -510,6 +577,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
             )
 
         try:
+            ensure_schema_ready()
             with get_connection() as conn:
                 with conn.cursor() as cur:
                     if pathname == '/api/profile':
@@ -735,7 +803,8 @@ class EventVerseHandler(BaseHTTPRequestHandler):
 
     def handle_api_write(self, method, pathname):
         try:
-            body = self.read_json_body() if method in ('POST', 'PATCH') else {}
+            body = self.read_json_body() if method in ('POST', 'PUT', 'PATCH') else {}
+            ensure_schema_ready()
             with get_connection() as conn:
                 with conn.cursor() as cur:
                     if pathname == '/api/auth/register' and method == 'POST':
@@ -778,14 +847,14 @@ class EventVerseHandler(BaseHTTPRequestHandler):
                                 now,
                             ),
                         )
-                        token = secrets.token_hex(32)
+                        token = sign_session_token(secrets.token_hex(32))
                         cur.execute(
                             'INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (%s, %s, %s, %s)',
                             (token, uid, now, now + timedelta(days=7)),
                         )
                         cur.execute('SELECT * FROM users WHERE id = %s', (uid,))
                         user = row_to_user(cur.fetchone())
-                        return self.send_json(201, {'user': user, 'token': token}, {'Set-Cookie': f'ev_token={token}; Path=/; HttpOnly; SameSite=Lax'})
+                        return self.send_json(201, {'user': user, 'token': token}, {'Set-Cookie': self.make_session_cookie(token)})
 
                     if pathname == '/api/auth/login' and method == 'POST':
                         client_ip = str(self.headers.get('X-Forwarded-For') or self.address_string()).split(',')[0].strip()
@@ -806,21 +875,21 @@ class EventVerseHandler(BaseHTTPRequestHandler):
 
                         now = utc_now()
                         cur.execute('UPDATE users SET last_active_at = %s WHERE id = %s', (now, u['id']))
-                        token = secrets.token_hex(32)
+                        token = sign_session_token(secrets.token_hex(32))
                         cur.execute('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (%s, %s, %s, %s)', (token, u['id'], now, now + timedelta(days=7)))
-                        return self.send_json(200, {'user': row_to_user(u), 'token': token}, {'Set-Cookie': f'ev_token={token}; Path=/; HttpOnly; SameSite=Lax'})
+                        return self.send_json(200, {'user': row_to_user(u), 'token': token}, {'Set-Cookie': self.make_session_cookie(token)})
 
                     if pathname == '/api/auth/logout' and method == 'POST':
                         token = self.get_auth_token()
                         if token:
                             cur.execute('DELETE FROM sessions WHERE token = %s', (token,))
-                        return self.send_json(200, {'ok': True}, {'Set-Cookie': 'ev_token=; Path=/; HttpOnly; Max-Age=0'})
+                        return self.send_json(200, {'ok': True}, {'Set-Cookie': self.make_session_cookie('', clear=True)})
 
                     if pathname == '/api/auth/reset-password' and method == 'POST':
                         email = str(body.get('email', '')).strip().lower()
                         return self.send_json(200, {'ok': True, 'message': f'If an account exists for {email}, reset instructions have been sent.'})
 
-                    if pathname == '/api/profile' and method == 'PATCH':
+                    if pathname == '/api/profile' and method in ('PUT', 'PATCH'):
                         actor = self.get_authenticated_user(cur)
                         if not actor:
                             return self.send_json(401, {'error': 'Authentication required.'})
@@ -935,7 +1004,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
                         if method == 'DELETE':
                             cur.execute('DELETE FROM events WHERE id = %s', (eid,))
                             return self.send_json(200, {'deleted': True})
-                        if method == 'PATCH':
+                        if method in ('PUT', 'PATCH'):
                             v, verr = validate_event_payload(cur, body, existing_ev)
                             if verr:
                                 return self.send_json(400, {'error': verr})
@@ -1146,7 +1215,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
                             }
                         })
 
-                    if pathname.startswith('/api/registrations/') and method == 'PATCH':
+                    if pathname.startswith('/api/registrations/') and method in ('PUT', 'PATCH'):
                         reg_id = pathname[len('/api/registrations/'):]
                         actor = self.get_authenticated_user(cur)
                         if not actor:
@@ -1236,7 +1305,7 @@ class EventVerseHandler(BaseHTTPRequestHandler):
         if not t:
             return self.send_json(404, {'error': 'User not found.'})
 
-        if method == 'PATCH':
+        if method in ('PUT', 'PATCH'):
             next_role = str(body.get('role', t['role'])).lower()
             next_status = str(body.get('status', t['status'])).lower()
             if uid == actor['id']:
@@ -1269,6 +1338,8 @@ class EventVerseHandler(BaseHTTPRequestHandler):
 
 
 def run():
+    from http.server import ThreadingHTTPServer
+
     try:
         init_schema()
         print('MySQL schema verified.')
